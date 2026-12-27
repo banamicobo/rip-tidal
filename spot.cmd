@@ -1,4 +1,4 @@
 @echo off
-REM spotDL z venv projektu — odpowiednik rip.cmd dla Spotify.
-REM Uzycie: spot.cmd https://open.spotify.com/album/...
+REM Spotify -> MP3 320: najpierw Tidal, braki z YouTube/SoundCloud.
+REM Uzycie: spot.cmd https://open.spotify.com/playlist/... [kolejne linki]
 "%~dp0.venv\Scripts\python.exe" "%~dp0spot.py" %*

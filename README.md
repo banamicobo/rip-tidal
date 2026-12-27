@@ -135,7 +135,7 @@ py -3.13 -m venv .venv
 | `zaloguj.py` | OAuth przez tidalapi i zapis tokenów prosto do `%APPDATA%\streamrip\config.toml` — koniec ręcznego przeklejania |
 | `rip.cmd` | streamrip z venv, bez ruszania globalnego PATH-a: `rip.cmd url <link>` |
 | `na-mp3.py` | konwersja pobranego albumu na MP3 320 z tagami i okładką (wymaga ffmpeg: `winget install Gyan.FFmpeg`) |
-| `spot.py` / `spot.cmd` | linki Spotify przez spotDL — `spot.cmd <link>`; szczegóły w sekcji *Spotify* na końcu |
+| `spot.py` / `spot.cmd` | linki Spotify na MP3 320: najpierw Tidal, braki z YouTube — `spot.cmd <link> [<link>...]`; szczegóły w sekcji *Spotify* na końcu |
 
 ### Czego się nauczyliśmy 29.08.2026
 
@@ -256,29 +256,48 @@ lossy_bitrate = 320
 
 ---
 
-## Spotify — spotDL (od 18.09.2026)
+## Spotify — `spot.cmd` (18.09.2026, od 27.12.2026 najpierw Tidal)
 
-**To nie jest rip ze Spotify.** Spotify szyfruje audio (DRM), streamrip go nie obsługuje, a narzędzia
-łamiące szyfrowanie (Zotify/librespot) kończą się banem konta. spotDL robi co innego: ze Spotify bierze
-**tylko metadane** (kolejność, tagi, okładkę, rok), a dźwięk ściąga z **YouTube Music** i dopasowuje po
-tytule, artyście i długości. Zero ryzyka dla konta, żadnego logowania.
+**To nie jest rip ze Spotify.** Spotify szyfruje audio (DRM), a narzędzia łamiące szyfrowanie
+(Zotify/librespot) kończą się banem konta. Ze Spotify bierzemy **tylko metadane** (kolejność, tagi,
+okładkę), bez logowania.
 
 ```cmd
-spot.cmd https://open.spotify.com/album/...
 spot.cmd https://open.spotify.com/playlist/...
-spot.cmd https://open.spotify.com/track/...  https://open.spotify.com/track/...
+spot.cmd https://open.spotify.com/playlist/... https://open.spotify.com/album/...
+spot.cmd <link> --folder D:\gdzies        (inny katalog niż StreamripDownloads)
+spot.cmd <link> --bez-tidala              (wszystko przez spotDL, np. gdy Tidal nie działa)
 ```
 
-Wynik ląduje w tym samym `C:\Users\Miko\StreamripDownloads` co pobrania z Tidala, z `[Spotify]`
-w nazwie katalogu, żeby było widać źródło:
+Co się dzieje po kolei (decyzja Miko 27.12.2026: najpierw Tidal):
+
+1. `spotdl save` czyta listę utworów.
+2. Każdy utwór szukany jest na Tidalu. Muszą się zgadzać naraz: artysta, tytuł razem z wersją
+   (remix, live) i długość do 3 s.
+3. Trafienie pobiera streamrip, ffmpeg robi MP3 320 z tagami i okładką ze Spotify.
+4. Braki dobiera spotDL (YouTube Music → YouTube → SoundCloud), do trzech przebiegów.
+5. Raport w `StreamripDownloads\_raporty\{katalog}.txt`: źródło każdego utworu i braki.
+
+Ponowne puszczenie linku dociąga tylko braki. Gdy playlista zmieniła kolejność, istniejące pliki
+dostają nowe numery. Utwory usunięte z playlisty zostają na dysku, skrypt niczego nie kasuje.
 
 ```
 Album / utwór → {artysta} - {album} ({rok}) [Spotify]\{nr} - {tytuł}.mp3
 Playlista     → {nazwa playlisty} [Spotify]\{poz} - {artyści} - {tytuł}.mp3
 ```
 
-Pliki wychodzą gotowe: MP3 320 kbps, pełne ID3 (tytuł, artysta, album, rok, nr/liczba utworów), okładka
-wpięta. `na-mp3.py` nie jest tu potrzebny.
+### Czego się nauczyliśmy 27.12.2026
+
+- **ISRC ze spotDL jest pusty** (klient bez oficjalnego API Spotify go nie oddaje), więc szukanie
+  po kodzie nagrania odpada. Artysta + tytuł + długość dały 35/35 na „Tomasz uro set".
+- **Pierwszy wynik wyszukiwarki to za mało.** „Sin Parar" ma na górze wersję 355 s zamiast 222 s;
+  rozstrzyga długość.
+- **Wersja na Tidalu bywa w osobnym polu** (`version`: „Live", „Brunello Remix"), nie w nazwie.
+  Porównanie samej nazwy przepuściłoby wersję live.
+- **MP3 320 potrafi maskować słabe źródło.** „Transition" (Galaxy 2 Galaxy, 2005) Tidal ma tylko
+  w AAC 96 kbps, przy każdym ustawieniu jakości. Raport oznacza pliki poniżej 256 kbps jako
+  „SŁABA JAKOŚĆ"; źródło siedzi też w tagu `TXXX:zrodlo`.
+- **Czas:** 35 utworów z Tidala to 7 min 18 s razem z odczytem listy.
 
 ### Czego się nauczyliśmy 18.09.2026
 

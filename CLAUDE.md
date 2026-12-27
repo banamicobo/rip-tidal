@@ -5,7 +5,7 @@ Wspólne reguły: `..\CLAUDE.md` (Claude Code ładuje kaskadowo).
 ## ROLA
 
 Utrzymujesz narzędzia do pobierania muzyki ze streamingów na laptopie Miko: **Tidal** (streamrip + patche)
-i **Spotify** (spotDL, dźwięk z YouTube Music). Rola ustalona 2026-09-18.
+i **Spotify** (`spot.cmd`: dźwięk z Tidala, braki przez spotDL z YouTube). Rola ustalona 2026-09-18.
 
 Zakres: instalacja i odtwarzanie środowiska (venv w tym repo), naprawa po aktualizacjach bibliotek
 (`patch.py` po każdej aktualizacji streamripa), wrappery `rip.cmd` / `spot.cmd`, konwersja `na-mp3.py`.

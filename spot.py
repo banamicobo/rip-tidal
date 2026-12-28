@@ -8,9 +8,9 @@ robi z niego MP3 320. Czego na Tidalu nie ma, dobiera spotDL z YouTube Music ->
 YouTube -> SoundCloud. Ponowne puszczenie linku dociąga tylko braki, a po zmianie
 kolejności playlisty przenumerowuje pliki, które już są.
 
-Playlista    -> StreamripDownloads\\{playlista} [Spotify]\\{poz} - {artyści} - {tytuł}.mp3
-Album/utwór  -> StreamripDownloads\\{artysta} - {album} ({rok}) [Spotify]\\{nr} - {tytuł}.mp3
-Raport       -> StreamripDownloads\\_raporty\\{katalog}.txt
+Playlista    -> OneDrive\\Muzyka\\{playlista} [Spotify]\\{poz} - {artyści} - {tytuł}.mp3
+Album/utwór  -> OneDrive\\Muzyka\\{artysta} - {album} ({rok}) [Spotify]\\{nr} - {tytuł}.mp3
+Raport       -> OneDrive\\Muzyka\\_raporty\\{katalog}.txt
 """
 
 import argparse
@@ -27,7 +27,7 @@ import unicodedata
 import urllib.request
 from pathlib import Path
 
-KATALOG_POBRAN = Path.home() / "StreamripDownloads"
+KATALOG_POBRAN = Path(os.environ.get("OneDrive") or Path.home() / "OneDrive") / "Muzyka"
 CONFIG_STREAMRIP = Path(os.environ["APPDATA"]) / "streamrip" / "config.toml"
 SZABLON_ALBUM = "{album-artist} - {album} ({year}) [Spotify]/{track-number} - {title}.{output-ext}"
 SZABLON_PLAYLISTA = "{list-name} [Spotify]/{list-position} - {artists} - {title}.{output-ext}"

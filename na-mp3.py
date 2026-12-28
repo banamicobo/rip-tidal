@@ -2,8 +2,9 @@
 
     .venv\\Scripts\\python.exe na-mp3.py "<katalog albumu>" [...]
 
-Oryginalne .m4a zostają nietknięte; MP3 lądują w katalogu obok, z sufiksem
-[MP3] w nazwie. Wymaga ffmpeg w PATH.
+MP3 lądują w katalogu obok, z sufiksem [MP3] w nazwie. Po udanej konwersji całego
+albumu oryginalne .m4a są kasowane, żeby muzyka nie leżała podwójnie (decyzja Miko
+28.12.2026); przy choć jednym błędzie zostają. --zostaw-m4a wyłącza kasowanie.
 """
 
 import shutil
@@ -25,6 +26,23 @@ def znajdz_ffmpeg() -> str:
     ):
         return str(kandydat)
     raise SystemExit("Nie znalazłem ffmpeg — zainstaluj: winget install Gyan.FFmpeg")
+
+
+def dlugosc(plik: Path) -> float:
+    import mutagen
+
+    return mutagen.File(plik).info.length
+
+
+def posprzataj(zrodlo: Path) -> None:
+    """Kasuje skonwertowane .m4a i okładkę, a katalog tylko wtedy, gdy nic w nim nie zostało."""
+    for plik in zrodlo.glob("*.m4a"):
+        plik.unlink()
+    if [p.name for p in zrodlo.iterdir()] == ["cover.jpg"]:
+        (zrodlo / "cover.jpg").unlink()
+    if not any(zrodlo.iterdir()):
+        zrodlo.rmdir()
+        print(f"   usunięte źródło m4a: {zrodlo.name}")
 
 
 def konwertuj_album(zrodlo: Path, ffmpeg: str) -> tuple[int, int]:
@@ -49,7 +67,7 @@ def konwertuj_album(zrodlo: Path, ffmpeg: str) -> tuple[int, int]:
         cmd += ["-map_metadata", "0", "-id3v2_version", "3", "-c:a", "libmp3lame", "-b:a", BITRATE, str(wyjscie)]
 
         wynik = subprocess.run(cmd, capture_output=True, text=True)
-        if wynik.returncode == 0 and wyjscie.exists():
+        if wynik.returncode == 0 and wyjscie.exists() and abs(dlugosc(wyjscie) - dlugosc(plik)) < 2:
             ok += 1
             print(f"  OK  {wyjscie.name}")
         else:
@@ -67,7 +85,7 @@ def main() -> int:
     print(f"ffmpeg: {ffmpeg}\n")
 
     razem_ok, razem_bledy = 0, 0
-    for arg in sys.argv[1:]:
+    for arg in (a for a in sys.argv[1:] if a != "--zostaw-m4a"):
         zrodlo = Path(arg)
         if not zrodlo.is_dir():
             print(f"POMIJAM (nie ma takiego katalogu): {zrodlo}")
@@ -75,6 +93,8 @@ def main() -> int:
             continue
         print(f"[{zrodlo.name}]")
         ok, bledy = konwertuj_album(zrodlo, ffmpeg)
+        if ok and not bledy and "--zostaw-m4a" not in sys.argv:
+            posprzataj(zrodlo)
         razem_ok += ok
         razem_bledy += bledy
         print()

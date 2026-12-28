@@ -134,7 +134,7 @@ py -3.13 -m venv .venv
 | `patch.py` | nakłada oba patche na `streamrip\client\tidal.py`; idempotentny — puszczasz po każdej aktualizacji streamripa. CLIENT_ID/SECRET bierze dynamicznie z tidalapi |
 | `zaloguj.py` | OAuth przez tidalapi i zapis tokenów prosto do `%APPDATA%\streamrip\config.toml` — koniec ręcznego przeklejania |
 | `rip.cmd` | streamrip z venv, bez ruszania globalnego PATH-a: `rip.cmd url <link>` |
-| `na-mp3.py` | konwersja pobranego albumu na MP3 320 z tagami i okładką (wymaga ffmpeg: `winget install Gyan.FFmpeg`) |
+| `na-mp3.py` | konwersja pobranego albumu na MP3 320 z tagami i okładką, po udanej kasuje m4a (wymaga ffmpeg: `winget install Gyan.FFmpeg`) |
 | `spot.py` / `spot.cmd` | linki Spotify na MP3 320: najpierw Tidal, braki z YouTube — `spot.cmd <link> [<link>...]`; szczegóły w sekcji *Spotify* na końcu |
 
 ### Czego się nauczyliśmy 29.08.2026
@@ -265,7 +265,7 @@ okładkę), bez logowania.
 ```cmd
 spot.cmd https://open.spotify.com/playlist/...
 spot.cmd https://open.spotify.com/playlist/... https://open.spotify.com/album/...
-spot.cmd <link> --folder D:\gdzies        (inny katalog niż StreamripDownloads)
+spot.cmd <link> --folder D:\gdzies        (inny katalog niż OneDrive\Muzyka)
 spot.cmd <link> --bez-tidala              (wszystko przez spotDL, np. gdy Tidal nie działa)
 ```
 
@@ -276,7 +276,7 @@ Co się dzieje po kolei (decyzja Miko 27.12.2026: najpierw Tidal):
    (remix, live) i długość do 3 s.
 3. Trafienie pobiera streamrip, ffmpeg robi MP3 320 z tagami i okładką ze Spotify.
 4. Braki dobiera spotDL (YouTube Music → YouTube → SoundCloud), do trzech przebiegów.
-5. Raport w `StreamripDownloads\_raporty\{katalog}.txt`: źródło każdego utworu i braki.
+5. Raport w `OneDrive\Muzyka\_raporty\{katalog}.txt`: źródło każdego utworu i braki.
 
 Ponowne puszczenie linku dociąga tylko braki. Gdy playlista zmieniła kolejność, istniejące pliki
 dostają nowe numery. Utwory usunięte z playlisty zostają na dysku, skrypt niczego nie kasuje.
@@ -306,6 +306,12 @@ Playlista     → {nazwa playlisty} [Spotify]\{poz} - {artyści} - {tytuł}.mp3
 - **Utwór „niedostępny" (`available=False`) zwykle jest na Tidalu na innym wydaniu.** Z 9 takich
   dobraliśmy wszystkie 9. Tytuł na playliście bywa bez wersji: „Leave Me Now" 341 s to Recloose Mix,
   „It's Only" 504 s to DJ Koze Mix; wersję zdradza długość.
+- **Wszystkie ripy leżą w `C:\Users\Miko\OneDrive\Muzyka`** (decyzja Miko 28.12.2026), jedna kopia,
+  same MP3. `StreamripDownloads` nie istnieje; ścieżka siedzi w `config.toml` streamripa i w `spot.py`.
+- **Ten katalog czyta DJUCED na drugim laptopie (`banam`) i dopisuje do MP3 cue, BPM i tonację**
+  (ramki `GEOB:DJUCED_*`). Istniejących plików tam nie nadpisujemy i nie podmieniamy starą kopią.
+  Baza DJUCED trzyma pełne ścieżki, więc zmiana nazwy folderu lub pliku odpina cue.
+- **„-DESKTOP-EVSEMMF" w nazwie to kopia konfliktowa OneDrive**: oba komputery ruszyły plik naraz.
 
 ### Czego się nauczyliśmy 18.09.2026
 

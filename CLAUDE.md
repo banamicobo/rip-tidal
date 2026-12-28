@@ -17,6 +17,6 @@ w globalnym Pythonie (streamrip przypina Pillow 10.4 i psuje `pdfplumber` w inny
 
 ## Specyfika
 
-- Pobrania obu narzędzi lądują w `C:\Users\Miko\StreamripDownloads`; Spotify z `[Spotify]` w nazwie katalogu.
+- Pobrania obu narzędzi lądują w `C:\Users\Miko\OneDrive\Muzyka` (decyzja Miko 28.12.2026); Spotify z `[Spotify]` w nazwie katalogu.
 - ffmpeg jest z wingeta, nie w PATH — skrypty szukają go same (`znajdz_ffmpeg()`).
 - Token Tidala żyje kilka godzin, odnawia się sam; ręczne `zaloguj.py` dopiero przy 401.

@@ -299,6 +299,14 @@ Playlista     → {nazwa playlisty} [Spotify]\{poz} - {artyści} - {tytuł}.mp3
   „SŁABA JAKOŚĆ"; źródło siedzi też w tagu `TXXX:zrodlo`.
 - **Czas:** 35 utworów z Tidala to 7 min 18 s razem z odczytem listy.
 
+### Czego się nauczyliśmy 28.12.2026
+
+- **Kilka linków Tidala bez powtórek:** porównuj ID i ISRC przed pobraniem. Ten sam utwór z singla
+  i z kompilacji ma różne ID, a wspólny ISRC („I Dance Alone": 184793837 i 184803077).
+- **Utwór „niedostępny" (`available=False`) zwykle jest na Tidalu na innym wydaniu.** Z 9 takich
+  dobraliśmy wszystkie 9. Tytuł na playliście bywa bez wersji: „Leave Me Now" 341 s to Recloose Mix,
+  „It's Only" 504 s to DJ Koze Mix; wersję zdradza długość.
+
 ### Czego się nauczyliśmy 18.09.2026
 
 - **Instalacja jest bezbolesna** — `pip install spotdl` do tego samego venv, nie rusza Pillow ani streamripa.

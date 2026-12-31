@@ -299,6 +299,12 @@ Playlista     → {nazwa playlisty} [Spotify]\{poz} - {artyści} - {tytuł}.mp3
   „SŁABA JAKOŚĆ"; źródło siedzi też w tagu `TXXX:zrodlo`.
 - **Czas:** 35 utworów z Tidala to 7 min 18 s razem z odczytem listy.
 
+### Czego się nauczyliśmy 30.12.2026
+
+- **Link do utworu, a chodzi o cały album:** `spotdl save <link utworu> --save-file lista.spotdl` oddaje
+  `album_id`; `spot.cmd https://open.spotify.com/album/<album_id>` pobiera całe wydanie. Sam link utworu
+  daje jeden plik w katalogu nazwanym jak album. Przy linkach do utworów pytaj Miko: utwór czy album.
+
 ### Czego się nauczyliśmy 28.12.2026
 
 - **Kilka linków Tidala bez powtórek:** porównuj ID i ISRC przed pobraniem. Ten sam utwór z singla
